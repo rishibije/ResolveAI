@@ -71,7 +71,9 @@ def test_settings_parses_comma_and_json_cors_origins() -> None:
     assert json_settings.CORS_ORIGINS == ["https://app.example.com"]
 
 
-def test_base_metadata_has_no_models_yet() -> None:
-    assert len(Base.metadata.tables) == 0
+def test_base_metadata_naming_convention() -> None:
     assert "pk" in Base.metadata.naming_convention
     assert "fk" in Base.metadata.naming_convention
+    assert "uq" in Base.metadata.naming_convention
+    assert "ck" in Base.metadata.naming_convention
+    assert "ix" in Base.metadata.naming_convention
