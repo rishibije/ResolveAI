@@ -1,0 +1,5 @@
+Alembic migration environment for ResolveAI.
+
+No migrations have been generated yet. In the next phase, import the
+SQLAlchemy models package in `alembic/env.py` so autogenerate detects
+all 19 tables defined in `docs/DATABASE_DESIGN.md`.
