@@ -34,6 +34,7 @@ if TYPE_CHECKING:
     from app.models.employee_advance import EmployeeAdvance
     from app.models.expense_claim import ExpenseClaim
     from app.models.reimbursement import Reimbursement
+    from app.models.user_identity import UserIdentity
 
 
 class UserRole(str, Enum):
@@ -60,7 +61,7 @@ class User(UpdatedAtMixin, Base):
 
     Service-layer invariants (NOT enforceable with a PostgreSQL CHECK constraint):
     - Multi-hop manager hierarchy cycles (e.g., A -> B -> A) must be rejected in Python services.
-    - Authentication credentials live outside this core 19-table schema (external IdP / auth store).
+    - Local password credentials are optional to preserve existing provisioned users.
     """
 
     __tablename__ = "users"
@@ -105,6 +106,7 @@ class User(UpdatedAtMixin, Base):
         nullable=True,
     )
     role: Mapped[str] = mapped_column(String(50), nullable=False)
+    password_hash: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     is_active: Mapped[bool] = mapped_column(
         Boolean,
         nullable=False,
@@ -159,6 +161,12 @@ class User(UpdatedAtMixin, Base):
     audit_logs: Mapped[list[AuditLog]] = relationship(
         "AuditLog",
         back_populates="actor",
+    )
+    identities: Mapped[list[UserIdentity]] = relationship(
+        "UserIdentity",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
     )
 
     def __repr__(self) -> str:

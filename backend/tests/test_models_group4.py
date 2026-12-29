@@ -69,7 +69,7 @@ def _compiled_indexes(table_name: str) -> dict[str, str]:
 
 
 def test_all_19_core_tables_registered() -> None:
-    assert set(Base.metadata.tables.keys()) == {
+    core_tables = {
         "departments",
         "users",
         "events",
@@ -90,6 +90,8 @@ def test_all_19_core_tables_registered() -> None:
         "reimbursements",
         "audit_logs",
     }
+    assert core_tables.issubset(Base.metadata.tables.keys())
+    assert set(Base.metadata.tables.keys()) - core_tables == {"user_identities"}
 
 
 def test_mappers_configure_without_errors() -> None:

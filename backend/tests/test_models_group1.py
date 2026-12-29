@@ -14,7 +14,15 @@ from __future__ import annotations
 
 from datetime import date
 
-from sqlalchemy import CheckConstraint, Date, DateTime, UniqueConstraint, Uuid, inspect
+from sqlalchemy import (
+    CheckConstraint,
+    Date,
+    DateTime,
+    String,
+    UniqueConstraint,
+    Uuid,
+    inspect,
+)
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.orm import configure_mappers
 from sqlalchemy.schema import CreateIndex, CreateTable
@@ -114,6 +122,7 @@ def test_user_columns_and_types() -> None:
         "department_id",
         "manager_id",
         "role",
+        "password_hash",
         "is_active",
         "updated_at",
     }
@@ -125,6 +134,9 @@ def test_user_columns_and_types() -> None:
     assert table.c.department_id.nullable is False
     assert table.c.manager_id.nullable is True
     assert table.c.role.nullable is False
+    assert table.c.password_hash.nullable is True
+    assert isinstance(table.c.password_hash.type, String)
+    assert table.c.password_hash.type.length == 255
     assert table.c.is_active.nullable is False
     assert isinstance(table.c.updated_at.type, DateTime)
     assert table.c.updated_at.type.timezone is True

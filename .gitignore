@@ -1,3 +1,4 @@
+
 .venv/
 __pycache__/
 *.py[cod]
@@ -9,5 +10,14 @@ dist/
 uploads/
 storage/
 *.log
+*.tsbuildinfo
 .DS_Store
 Thumbs.db
+
+# Local editor settings
+.vscode/
+
+# Test and coverage artifacts
+.pytest_cache/
+.coverage
+htmlcov/

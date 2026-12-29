@@ -20,6 +20,11 @@ logger = logging.getLogger(__name__)
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """Manage application startup and shutdown lifecycle hooks."""
     settings = get_settings()
+    if settings.JWT_SECRET_KEY is None:
+        raise RuntimeError(
+            "JWT_SECRET_KEY is required. Generate a cryptographically secure "
+            "secret and configure it in the backend environment."
+        )
     logger.info(
         "Starting %s v%s (environment=%s)",
         settings.APP_NAME,

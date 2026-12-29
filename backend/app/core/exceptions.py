@@ -15,6 +15,7 @@ def _error_response(
     code: str,
     message: str,
     details: object = None,
+    headers: dict[str, str] | None = None,
 ) -> JSONResponse:
     payload: dict[str, object] = {
         "error": {
@@ -24,7 +25,11 @@ def _error_response(
     }
     if details is not None:
         payload["error"]["details"] = details  # type: ignore[index]
-    return JSONResponse(status_code=status_code, content=payload)
+    return JSONResponse(
+        status_code=status_code,
+        content=payload,
+        headers=headers,
+    )
 
 
 def register_exception_handlers(app: FastAPI) -> None:
@@ -39,6 +44,7 @@ def register_exception_handlers(app: FastAPI) -> None:
             status_code=exc.status_code,
             code=f"HTTP_{exc.status_code}",
             message=detail,
+            headers=exc.headers,
         )
 
     @app.exception_handler(RequestValidationError)

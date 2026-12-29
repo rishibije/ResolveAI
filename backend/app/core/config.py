@@ -2,9 +2,10 @@
 
 from functools import lru_cache
 import json
+from pathlib import Path
 from typing import Annotated, Optional
 
-from pydantic import field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
@@ -12,7 +13,7 @@ class Settings(BaseSettings):
     """Typed application settings loaded from environment variables and `.env`."""
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=Path(__file__).resolve().parents[2] / ".env",
         env_file_encoding="utf-8",
         case_sensitive=False,
         extra="ignore",
@@ -30,6 +31,11 @@ class Settings(BaseSettings):
     DATABASE_URL: Optional[str] = None
     ALEMBIC_DATABASE_URL: Optional[str] = None
 
+    # Authentication
+    JWT_SECRET_KEY: Optional[SecretStr] = None
+    JWT_ACCESS_TOKEN_MINUTES: int = Field(default=15, ge=1, le=1440)
+    JWT_ISSUER: str = "resolveai-api"
+
     # SQLAlchemy Connection Pool
     DB_POOL_SIZE: int = 5
     DB_MAX_OVERFLOW: int = 10
@@ -45,6 +51,7 @@ class Settings(BaseSettings):
     # External storage metadata (actual file handling added in later phase)
     STORAGE_BACKEND: str = "local"
     LOCAL_STORAGE_PATH: str = "./storage"
+    RECEIPT_MAX_UPLOAD_BYTES: int = Field(default=10 * 1024 * 1024, gt=0)
 
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod
@@ -79,10 +86,24 @@ class Settings(BaseSettings):
         cleaned = value.strip()
         return cleaned or None
 
-    @property
-    def effective_alembic_url(self) -> Optional[str]:
-        """Prefer dedicated migration-owner role URL; fall back to runtime DATABASE_URL."""
-        return self.ALEMBIC_DATABASE_URL or self.DATABASE_URL
+    @field_validator("JWT_SECRET_KEY", mode="before")
+    @classmethod
+    def validate_jwt_secret(cls, value: object) -> object:
+        """Reject short signing secrets without ever exposing their value."""
+        if value is None or value == "":
+            return None
+        secret = value.get_secret_value() if isinstance(value, SecretStr) else str(value)
+        if len(secret) < 32:
+            raise ValueError("JWT_SECRET_KEY must contain at least 32 characters.")
+        return value
+
+    @field_validator("JWT_ISSUER")
+    @classmethod
+    def validate_jwt_issuer(cls, value: str) -> str:
+        issuer = value.strip()
+        if not issuer:
+            raise ValueError("JWT_ISSUER must not be blank.")
+        return issuer
 
 
 @lru_cache(maxsize=1)

@@ -9,8 +9,9 @@ Registered models:
 - Group 6 (Approval): Approval, ApprovalHistory
 - Group 7 (Financial Settlement): EmployeeAdvance, AdvanceTransaction, Reimbursement
 - Group 8 (Audit): AuditLog
+- Authentication: UserIdentity mapping and nullable local password hash.
 
-All 19 core tables from the database design are registered.
+The 19 core tables and the separate UserIdentity model are registered.
 """
 
 from app.models.advance_transaction import AdvanceTransaction, AdvanceTransactionType
@@ -31,6 +32,7 @@ from app.models.policy_version import PolicyVersion, PolicyVersionStatus
 from app.models.receipt import Receipt, ReceiptOcrStatus
 from app.models.reimbursement import Reimbursement, ReimbursementStatus, ReimbursementType
 from app.models.user import User, UserRole
+from app.models.user_identity import UserIdentity
 from app.models.verification_run import VerificationRun, VerificationStatus
 
 __all__ = [
@@ -69,6 +71,7 @@ __all__ = [
     "ReimbursementStatus",
     "ReimbursementType",
     "User",
+    "UserIdentity",
     "UserRole",
     "VerificationRun",
     "VerificationStatus",

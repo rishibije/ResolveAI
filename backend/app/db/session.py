@@ -25,33 +25,66 @@ def _build_engine() -> Engine:
         )
 
     database_url = settings.DATABASE_URL
-    connect_args: dict[str, object] = {}
+    if not database_url.startswith("postgresql"):
+        raise RuntimeError("DATABASE_URL must configure a PostgreSQL connection.")
 
-    if database_url.startswith("postgresql"):
-        # Enforce UTC session timezone per docs/DATABASE_DESIGN.md Section 2
-        # and fail fast on unreachable hosts during health checks.
-        connect_args = {
-            "options": "-c timezone=utc",
-            "connect_timeout": 5,
-        }
-
+    # Enforce UTC session timezone and fail fast on unreachable hosts.
+    connect_args: dict[str, object] = {
+        "options": "-c timezone=utc",
+        "connect_timeout": 5,
+    }
     engine_kwargs: dict[str, object] = {
         "echo": settings.DB_ECHO,
         "pool_pre_ping": True,
         "future": True,
+        "hide_parameters": True,
     }
-    if not database_url.startswith("sqlite"):
-        engine_kwargs.update(
-            {
-                "pool_size": settings.DB_POOL_SIZE,
-                "max_overflow": settings.DB_MAX_OVERFLOW,
-                "pool_recycle": settings.DB_POOL_RECYCLE,
-            }
-        )
-    if connect_args:
-        engine_kwargs["connect_args"] = connect_args
+    engine_kwargs.update(
+        {
+            "pool_size": settings.DB_POOL_SIZE,
+            "max_overflow": settings.DB_MAX_OVERFLOW,
+            "pool_recycle": settings.DB_POOL_RECYCLE,
+            "connect_args": connect_args,
+        }
+    )
 
-    return create_engine(database_url, **engine_kwargs)
+    engine: Optional[Engine] = None
+    try:
+        engine = create_engine(database_url, **engine_kwargs)
+        with engine.connect() as connection:
+            identity = connection.execute(
+                text(
+                    "SELECT current_user, role.rolsuper "
+                    "FROM pg_catalog.pg_roles AS role "
+                    "WHERE role.rolname = current_user"
+                )
+            ).one_or_none()
+    except SQLAlchemyError as exc:
+        if engine is not None:
+            engine.dispose()
+        logger.error(
+            "Runtime database identity verification failed (%s).",
+            type(exc).__name__,
+        )
+        raise RuntimeError(
+            "Unable to verify the runtime database identity."
+        ) from None
+
+    if engine is None:
+        raise RuntimeError("Unable to initialize the runtime database connection.")
+
+    if (
+        identity is None
+        or identity[0] != "resolveai_app"
+        or bool(identity[1])
+    ):
+        engine.dispose()
+        raise RuntimeError(
+            "Runtime database connection must use the non-superuser "
+            "resolveai_app role."
+        )
+
+    return engine
 
 
 def get_engine() -> Engine:
