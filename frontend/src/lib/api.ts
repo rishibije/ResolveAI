@@ -11,6 +11,8 @@ import type {
   ExpenseClaimDetail,
   HealthResponse,
   LoginResponse,
+  PolicyChatRequest,
+  PolicyChatResponse,
   PolicyQueryResponse,
   ReceiptUploadResponse,
   UserRole,
@@ -58,6 +60,7 @@ interface RequestOptions {
   method?: "GET" | "POST" | "PATCH";
   body?: unknown;
   auth?: boolean;
+  timeoutMs?: number;
 }
 
 function parseErrorResponse(status: number, body: unknown): ApiError {
@@ -109,7 +112,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   const controller = new AbortController();
   const timeout = window.setTimeout(
     () => controller.abort(),
-    REQUEST_TIMEOUT_MS,
+    options.timeoutMs ?? REQUEST_TIMEOUT_MS,
   );
   const headers = new Headers({ Accept: "application/json" });
   let body: BodyInit | undefined;
@@ -306,6 +309,12 @@ export const api = {
     request<PolicyQueryResponse>(`${API_PREFIX}/policies/query`, {
       method: "POST",
       body: { question },
+    }),
+  chatPolicy: (body: PolicyChatRequest) =>
+    request<PolicyChatResponse>(`${API_PREFIX}/policies/chat`, {
+      method: "POST",
+      body,
+      timeoutMs: 45_000,
     }),
   verifyClaim: (claimId: string) =>
     request<VerificationResponse>(

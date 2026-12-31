@@ -122,6 +122,18 @@ export interface PolicyQueryResponse {
   is_demo_policy: boolean;
 }
 
+export interface PolicyChatRequest {
+  question: string;
+}
+
+export interface PolicyChatResponse {
+  answer: string;
+  passages: PolicyPassage[];
+  insufficient_evidence: boolean;
+  retrieval_method: "semantic_faiss";
+  is_demo_policy: boolean;
+}
+
 export interface VerificationRuleResult {
   expense_id: string;
   rule_id: string;

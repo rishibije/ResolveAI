@@ -36,6 +36,11 @@ class Settings(BaseSettings):
     JWT_ACCESS_TOKEN_MINUTES: int = Field(default=15, ge=1, le=1440)
     JWT_ISSUER: str = "resolveai-api"
 
+    # Optional informational policy assistant. Credentials remain backend-only.
+    GROQ_API_KEY: Optional[SecretStr] = None
+    GROQ_MODEL: str = "openai/gpt-oss-20b"
+    GROQ_TIMEOUT_SECONDS: int = Field(default=30, ge=1, le=120)
+
     # SQLAlchemy Connection Pool
     DB_POOL_SIZE: int = 5
     DB_MAX_OVERFLOW: int = 10
@@ -104,6 +109,14 @@ class Settings(BaseSettings):
         if not issuer:
             raise ValueError("JWT_ISSUER must not be blank.")
         return issuer
+
+    @field_validator("GROQ_MODEL")
+    @classmethod
+    def validate_groq_model(cls, value: str) -> str:
+        model = value.strip()
+        if not model:
+            raise ValueError("GROQ_MODEL must not be blank.")
+        return model
 
 
 @lru_cache(maxsize=1)

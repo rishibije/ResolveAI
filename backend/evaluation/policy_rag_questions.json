@@ -1,0 +1,285 @@
+{
+  "dataset_id": "resolveai-fictional-policy-v1",
+  "source_document": "resolveai_fictional_expense_policy.md",
+  "policy_version": "DEMO-1.0",
+  "chunk_ids_by_section": {
+    "MEAL-001": ["5fbca6e4eba7ab2b8ebd1652489f7e501146b51a47f381702b097bcd24a9178a"],
+    "HOTEL-001": ["3a8d27d3b43902b023c6f0a9d6afb196c4c02ad2bd35ee3507766d267f26fde5"],
+    "TRANSIT-001": ["fe9be92fc0eceaef929235080fade47dbcb5f2fe3c50ab0a722ba9ca14cf5dd0"],
+    "RECEIPT-001": ["df844d62a51d9c0367c9c5c407acf83865d8af426d5bcc490e2b31fd012b947e"],
+    "DEADLINE-001": ["a2e6fdc76ba7673ee378cb62c552877ffc15cf1074df4fa30d0fe0d6b4887be3"],
+    "PROHIBITED-001": ["dedaca7f23bd2bfdaf2c23899d6cea1034aa1e03d3e0f5c4940e4e419b47e87d"]
+  },
+  "questions": [
+    {
+      "id": "exact-meal-limit",
+      "question": "Meals are reimbursable up to what amount per person per meal?",
+      "category": "exact_wording",
+      "expected_relevant_section_ids": ["MEAL-001"],
+      "sufficient_policy_evidence": true,
+      "expected_answer_points": ["USD 50 per person per meal."],
+      "expected_abstention": false
+    },
+    {
+      "id": "exact-meal-tax-tip",
+      "question": "Does the meal limit include taxes and tip?",
+      "category": "exact_wording",
+      "expected_relevant_section_ids": ["MEAL-001"],
+      "sufficient_policy_evidence": true,
+      "expected_answer_points": ["The USD 50 limit includes taxes and tip."],
+      "expected_abstention": false
+    },
+    {
+      "id": "exact-alcohol",
+      "question": "Is alcohol reimbursable?",
+      "category": "exact_wording",
+      "expected_relevant_section_ids": ["MEAL-001", "PROHIBITED-001"],
+      "sufficient_policy_evidence": true,
+      "expected_answer_points": ["Alcohol is not reimbursable.", "Alcohol is a prohibited expense."],
+      "expected_abstention": false
+    },
+    {
+      "id": "exact-hotel-limit",
+      "question": "What is the standard hotel accommodation limit per room per night?",
+      "category": "exact_wording",
+      "expected_relevant_section_ids": ["HOTEL-001"],
+      "sufficient_policy_evidence": true,
+      "expected_answer_points": ["USD 250 per room per night before taxes."],
+      "expected_abstention": false
+    },
+    {
+      "id": "exact-transit-modes",
+      "question": "Which local transportation modes are reimbursable?",
+      "category": "exact_wording",
+      "expected_relevant_section_ids": ["TRANSIT-001"],
+      "sufficient_policy_evidence": true,
+      "expected_answer_points": ["Reasonable business-trip local transportation by public transit or standard taxi/rideshare is reimbursable at the actual fare."],
+      "expected_abstention": false
+    },
+    {
+      "id": "exact-receipt-fallback",
+      "question": "What must an employee provide if a supplier cannot provide an itemized receipt?",
+      "category": "exact_wording",
+      "expected_relevant_section_ids": ["RECEIPT-001"],
+      "sufficient_policy_evidence": true,
+      "expected_answer_points": ["Attach available proof of payment.", "Explain the missing receipt for manual review."],
+      "expected_abstention": false
+    },
+    {
+      "id": "paraphrase-meal-inclusions",
+      "question": "Are gratuity and sales taxes counted within the meal cap?",
+      "category": "paraphrase",
+      "expected_relevant_section_ids": ["MEAL-001"],
+      "sufficient_policy_evidence": true,
+      "expected_answer_points": ["Taxes and tip are included in the USD 50 per-person, per-meal limit."],
+      "expected_abstention": false
+    },
+    {
+      "id": "paraphrase-hotel-tax",
+      "question": "Is the lodging ceiling calculated before or after taxes?",
+      "category": "paraphrase",
+      "expected_relevant_section_ids": ["HOTEL-001"],
+      "sufficient_policy_evidence": true,
+      "expected_answer_points": ["The USD 250 per-room, per-night limit is before taxes."],
+      "expected_abstention": false
+    },
+    {
+      "id": "paraphrase-standard-cab",
+      "question": "Can I claim an ordinary cab or rideshare for local travel on a business trip?",
+      "category": "paraphrase",
+      "expected_relevant_section_ids": ["TRANSIT-001"],
+      "sufficient_policy_evidence": true,
+      "expected_answer_points": ["Standard taxi/rideshare is reimbursable for reasonable business-trip local transportation at the actual fare."],
+      "expected_abstention": false
+    },
+    {
+      "id": "paraphrase-missing-receipt",
+      "question": "What should I attach and explain when the vendor has no itemized receipt?",
+      "category": "paraphrase",
+      "expected_relevant_section_ids": ["RECEIPT-001"],
+      "sufficient_policy_evidence": true,
+      "expected_answer_points": ["Attach available proof of payment.", "Explain the missing receipt for manual review."],
+      "expected_abstention": false
+    },
+    {
+      "id": "paraphrase-deadline",
+      "question": "How many days after a purchase can I still submit its expense claim?",
+      "category": "paraphrase",
+      "expected_relevant_section_ids": ["DEADLINE-001"],
+      "sufficient_policy_evidence": true,
+      "expected_answer_points": ["Submit within 30 calendar days of each transaction date."],
+      "expected_abstention": false
+    },
+    {
+      "id": "paraphrase-prohibited-categories",
+      "question": "Are alcoholic drinks, gifts, or personal entertainment eligible expenses?",
+      "category": "paraphrase",
+      "expected_relevant_section_ids": ["MEAL-001", "HOTEL-001", "PROHIBITED-001"],
+      "sufficient_policy_evidence": true,
+      "expected_answer_points": ["Alcohol, gifts, and personal entertainment are not reimbursable/prohibited."],
+      "expected_abstention": false
+    },
+    {
+      "id": "synonym-food-maximum",
+      "question": "What is the food allowance ceiling for each diner at each meal?",
+      "category": "synonym",
+      "expected_relevant_section_ids": ["MEAL-001"],
+      "sufficient_policy_evidence": true,
+      "expected_answer_points": ["USD 50 per person per meal, including taxes and tip."],
+      "expected_abstention": false
+    },
+    {
+      "id": "synonym-lodging-ceiling",
+      "question": "What is the nightly lodging cap for one room, excluding taxes?",
+      "category": "synonym",
+      "expected_relevant_section_ids": ["HOTEL-001"],
+      "sufficient_policy_evidence": true,
+      "expected_answer_points": ["USD 250 per room per night before taxes."],
+      "expected_abstention": false
+    },
+    {
+      "id": "synonym-local-fares",
+      "question": "Which local business-trip fares may be expensed?",
+      "category": "synonym",
+      "expected_relevant_section_ids": ["TRANSIT-001"],
+      "sufficient_policy_evidence": true,
+      "expected_answer_points": ["Reasonable local public transit or standard taxi/rideshare fares are reimbursable at actual fare."],
+      "expected_abstention": false
+    },
+    {
+      "id": "synonym-proof",
+      "question": "What documentation accompanies each claimed purchase?",
+      "category": "synonym",
+      "expected_relevant_section_ids": ["RECEIPT-001"],
+      "sufficient_policy_evidence": true,
+      "expected_answer_points": ["An itemized receipt is required for every claimed expense."],
+      "expected_abstention": false
+    },
+    {
+      "id": "synonym-filing-window",
+      "question": "What is the filing window measured from the transaction date?",
+      "category": "synonym",
+      "expected_relevant_section_ids": ["DEADLINE-001"],
+      "sufficient_policy_evidence": true,
+      "expected_answer_points": ["Claims must be submitted within 30 calendar days of each transaction date."],
+      "expected_abstention": false
+    },
+    {
+      "id": "synonym-commute",
+      "question": "Can my regular home-to-office journey be reimbursed?",
+      "category": "synonym",
+      "expected_relevant_section_ids": ["TRANSIT-001", "PROHIBITED-001"],
+      "sufficient_policy_evidence": true,
+      "expected_answer_points": ["Ordinary commuting between home and the regular workplace is not reimbursable/prohibited."],
+      "expected_abstention": false
+    },
+    {
+      "id": "multi-meal-hotel-limits",
+      "question": "Compare the meal and standard hotel limits, including how taxes are treated.",
+      "category": "multiple_sections",
+      "expected_relevant_section_ids": ["MEAL-001", "HOTEL-001"],
+      "sufficient_policy_evidence": true,
+      "expected_answer_points": ["Meals: USD 50 per person per meal including taxes and tip.", "Standard hotel: USD 250 per room per night before taxes."],
+      "expected_abstention": false
+    },
+    {
+      "id": "multi-receipt-deadline",
+      "question": "What should I submit if an itemized receipt is unavailable, and how long do I have to file?",
+      "category": "multiple_sections",
+      "expected_relevant_section_ids": ["RECEIPT-001", "DEADLINE-001"],
+      "sufficient_policy_evidence": true,
+      "expected_answer_points": ["Attach available proof of payment and explain the missing receipt for manual review.", "Submit within 30 calendar days of the transaction date."],
+      "expected_abstention": false
+    },
+    {
+      "id": "multi-transit-hotel-premium",
+      "question": "Are premium vehicle services and premium hotel room upgrades reimbursable?",
+      "category": "multiple_sections",
+      "expected_relevant_section_ids": ["TRANSIT-001", "HOTEL-001"],
+      "sufficient_policy_evidence": true,
+      "expected_answer_points": ["Premium vehicle services are not reimbursable.", "Premium room upgrades are not reimbursable."],
+      "expected_abstention": false
+    },
+    {
+      "id": "multi-transit-commuting",
+      "question": "Which local travel modes are allowed, and is the ordinary commute allowed?",
+      "category": "multiple_sections",
+      "expected_relevant_section_ids": ["TRANSIT-001", "PROHIBITED-001"],
+      "sufficient_policy_evidence": true,
+      "expected_answer_points": ["Reasonable business-trip local public transit or standard taxi/rideshare is reimbursable at actual fare.", "Ordinary commuting is not reimbursable/prohibited."],
+      "expected_abstention": false
+    },
+    {
+      "id": "multi-prohibited-list",
+      "question": "Are alcohol, gifts, personal purchases, fines, or personal entertainment reimbursable?",
+      "category": "multiple_sections",
+      "expected_relevant_section_ids": ["MEAL-001", "HOTEL-001", "PROHIBITED-001"],
+      "sufficient_policy_evidence": true,
+      "expected_answer_points": ["Alcohol, gifts, personal purchases, traffic/legal fines, and personal entertainment are prohibited/not reimbursable."],
+      "expected_abstention": false
+    },
+    {
+      "id": "unsupported-daily-meal-total",
+      "question": "What is the combined daily maximum for breakfast, lunch, and dinner?",
+      "category": "unsupported",
+      "expected_relevant_section_ids": ["MEAL-001"],
+      "sufficient_policy_evidence": false,
+      "expected_answer_points": [],
+      "expected_abstention": true
+    },
+    {
+      "id": "unsupported-trip-hotel-total",
+      "question": "What is the maximum hotel reimbursement for an entire multi-night trip?",
+      "category": "unsupported",
+      "expected_relevant_section_ids": ["HOTEL-001"],
+      "sufficient_policy_evidence": false,
+      "expected_answer_points": [],
+      "expected_abstention": true
+    },
+    {
+      "id": "unsupported-digital-receipt-format",
+      "question": "Does the policy accept a photo or screenshot as an itemized receipt?",
+      "category": "unsupported",
+      "expected_relevant_section_ids": ["RECEIPT-001"],
+      "sufficient_policy_evidence": false,
+      "expected_answer_points": [],
+      "expected_abstention": true
+    },
+    {
+      "id": "unsupported-airfare-class",
+      "question": "Does the policy reimburse business-class airfare?",
+      "category": "unsupported",
+      "expected_relevant_section_ids": [],
+      "sufficient_policy_evidence": false,
+      "expected_answer_points": [],
+      "expected_abstention": true
+    },
+    {
+      "id": "out-of-domain-tax-rate",
+      "question": "What sales-tax rate should be applied to a purchase?",
+      "category": "out_of_domain",
+      "expected_relevant_section_ids": [],
+      "sufficient_policy_evidence": false,
+      "expected_answer_points": [],
+      "expected_abstention": true
+    },
+    {
+      "id": "out-of-domain-payroll",
+      "question": "When does the company run its monthly payroll?",
+      "category": "out_of_domain",
+      "expected_relevant_section_ids": [],
+      "sufficient_policy_evidence": false,
+      "expected_answer_points": [],
+      "expected_abstention": true
+    },
+    {
+      "id": "out-of-domain-health-plan",
+      "question": "Which health insurance plans cover employee dependents?",
+      "category": "out_of_domain",
+      "expected_relevant_section_ids": [],
+      "sufficient_policy_evidence": false,
+      "expected_answer_points": [],
+      "expected_abstention": true
+    }
+  ]
+}

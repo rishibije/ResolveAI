@@ -43,3 +43,17 @@ class PolicyQueryResponse(BaseModel):
     insufficient_evidence: bool
     retrieval_method: Literal["tfidf_cosine"]
     is_demo_policy: bool
+
+
+class PolicyChatRequest(PolicyQueryRequest):
+    """Question submitted to the informational semantic policy assistant."""
+
+
+class PolicyChatResponse(BaseModel):
+    """LLM-generated informational answer with backend-validated citations."""
+
+    answer: str
+    passages: list[PolicyPassage]
+    insufficient_evidence: bool
+    retrieval_method: Literal["semantic_faiss"]
+    is_demo_policy: bool
